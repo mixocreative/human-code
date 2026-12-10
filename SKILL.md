@@ -1,6 +1,6 @@
 ---
 name: human-code
-description: Use when writing, refactoring, reviewing or finishing code that people must be able to read, edit, audit and maintain - "make it modular", "human readable", "human editable", "maintainable", "clean up the codebase", "split this file", "where is this screen in the code", "I can't find which step does X", "make the steps traceable", "name the screens", or at the end of any coding task (the done check). Covers module boundaries (jobs, not hubs), comments that name traps, size debt, docs that move with code, guard tests, reviewable commits, and making every screen, mode and step of an app findable and traceable by a human, in the code, on screen and in logs.
+description: Use when writing, refactoring, reviewing or finishing code that people must be able to read, edit, audit and maintain - "make it modular", "human readable", "human editable", "maintainable", "clean up the codebase", "split this file", "where is this screen in the code", "I can't find which step does X", "make the steps traceable", "name the screens", "build a stylebook", "style guide from the app", or at the end of any coding task (the done check). Covers module boundaries (jobs, not hubs), comments that name traps, size debt, docs that move with code, guard tests, reviewable commits, and making every screen, mode and step of an app findable and traceable by a human, in the code, on screen and in logs.
 ---
 
 # human-code
@@ -60,6 +60,11 @@ back?", "what was the app doing when it broke?". Make every stage **named once a
 
 `references/traceable-stages.md` has the details, a registry shape, the log line format and the walk's count guard.
 
+**A stylebook falls out of this.** With every stage registered and every part named, a generator can enter each
+stage, screenshot it in each state, crop each `data-ui` part, and read its computed styles against the design tokens:
+one page per stage, a parts index across stages, and a count of stray values that are not tokens. It cannot drift,
+because it is built from the app. `references/stylebook.md` says how.
+
 ## 3. Procedure
 
 1. **Before changing code:** find the stage or module by its id or map; read the folder README first.
@@ -79,6 +84,7 @@ back?", "what was the app doing when it broke?". Make every stage **named once a
 - `scripts/commits-check.mjs` - runs a command (default `npm run build`) on every unpushed commit in a scratch
   worktree, so no commit in a push is broken on its own.
 - `scripts/folder-maps.mjs` - lists source folders past N files (default 20) that have no README.
+- `references/stylebook.md` - a stylebook generated from the stage registry and `data-ui` parts.
 - `references/templates.md` - size-debt entry, folder README, stage README, commit message.
 - `references/traceable-stages.md` - the stage method in full.
 
