@@ -1,6 +1,6 @@
 ---
 name: human-code
-description: Use when writing, refactoring, reviewing or finishing code that people must be able to read, edit, audit and maintain - "make it modular", "human readable", "human editable", "maintainable", "clean up the codebase", "split this file", "where is this screen in the code", "I can't find which step does X", "make the steps traceable", "name the screens", "build a stylebook", "style guide from the app", or at the end of any coding task (the done check). Covers module boundaries (jobs, not hubs), comments that name traps, size debt, docs that move with code, guard tests, reviewable commits, and making every screen, mode and step of an app findable and traceable by a human, in the code, on screen and in logs.
+description: Use when writing, refactoring, reviewing or finishing code that people must be able to read, edit, audit and maintain - "make it modular", "human readable", "human editable", "maintainable", "clean up the codebase", "split this file", "where is this screen in the code", "I can't find which step does X", "make the steps traceable", "name the screens", "build a stylebook", "style guide from the app", "modular components", "reusable components", or at the end of any coding task (the done check). Covers module boundaries (jobs, not hubs), comments that name traps, size debt, docs that move with code, guard tests, reviewable commits, and making every screen, mode and step of an app findable and traceable by a human, in the code, on screen and in logs.
 ---
 
 # human-code
@@ -64,6 +64,29 @@ back?", "what was the app doing when it broke?". Make every stage **named once a
 stage, screenshot it in each state, crop each `data-ui` part, and read its computed styles against the design tokens:
 one page per stage, a parts index across stages, and a count of stray values that are not tokens. It cannot drift,
 because it is built from the app. `references/stylebook.md` says how.
+
+## 2b. Components: modular wherever a part repeats
+
+Every visible part that appears in more than one place is ONE component, in one file, used everywhere it appears.
+This is the UI form of rule 1, and it has the same limit: a component is worth extracting when it is a **job**
+(a button, a step header, a field with its label and error, a panel) whose props are fewer than what it hides.
+
+1. **Shared parts live in one place** (`src/ui/` or `components/shared/`), one component per file, the file named
+   after the component, its first line saying what it draws and when to use it.
+2. **Stage-only parts stay in the stage folder.** Promote one to shared when a **second stage** uses it - not before.
+3. **Looks come from tokens, never literals.** A component reads colours, sizes and spacing from the design tokens;
+   a guard test fails on a colour literal or inline style in a view file.
+4. **Logic out of views.** A component draws; rules it needs live in a plain module with a test; state lives in a
+   hook or store. A view file that does arithmetic or talks to an engine has two jobs.
+5. **Each component has a `data-ui` root and its states** (default, hover, disabled, busy, error) so the stylebook
+   shows them all and a test can reach each.
+6. **The stylebook's parts index is the extraction list.** The same part drawn three ways across stages is three
+   components that should be one; the stray-token count says which one drifted.
+7. **Do not wrap for the sake of it.** A wrapper that only renames a library component, or a component with a prop
+   for every case of every caller (a hub), is worse than the plain markup. Record a refused extraction as debt.
+
+Done check addition: no new repeated markup that should be a shared component, and no shared component with a
+literal style.
 
 ## 3. Procedure
 
