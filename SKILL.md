@@ -1,6 +1,6 @@
 ---
 name: human-code
-description: Use when writing, refactoring, reviewing or finishing code that people must be able to read, edit, audit and maintain - "make it modular", "human readable", "human editable", "maintainable", "clean up the codebase", "split this file", "where is this screen in the code", "I can't find which step does X", "make the steps traceable", "name the screens", "build a stylebook", "style guide from the app", "modular components", "reusable components", or at the end of any coding task (the done check). Covers module boundaries (jobs, not hubs), comments that name traps, size debt, docs that move with code, guard tests, reviewable commits, and making every screen, mode and step of an app findable and traceable by a human, in the code, on screen and in logs.
+description: Use when writing, refactoring, reviewing or finishing code that people must be able to read, edit, audit and maintain - "make it modular", "human readable", "human editable", "maintainable", "clean up the codebase", "split this file", "where is this screen in the code", "I can't find which step does X", "make the steps traceable", "name the screens", "build a stylebook", "style guide from the app", "modular components", "reusable components", "onboarding", "start here", "glossary", "decision log", "handoff", or at the end of any coding task (the done check). Covers module boundaries (jobs, not hubs), comments that name traps, size debt, docs that move with code, guard tests, reviewable commits, and making every screen, mode and step of an app findable and traceable by a human, in the code, on screen and in logs.
 ---
 
 # human-code
@@ -88,6 +88,41 @@ This is the UI form of rule 1, and it has the same limit: a component is worth e
 Done check addition: no new repeated markup that should be a shared component, and no shared component with a
 literal style.
 
+## 2c. Easy to own: what a newcomer needs on day one
+
+Sixteen small habits that turn "only its author can change it" into "anyone can". Templates for the starred ones
+are in `references/templates.md`; `references/ownership.md` has the rest in detail.
+
+**Finding your way**
+1. **START-HERE page\*** at the root: what the app does, the stage list with owner folders, how to run it, how to
+   check a change. A newcomer is useful in ten minutes.
+2. **Glossary\*:** one word per act and per object, the same in UI, code and docs; engine words never on screen.
+   One act with three names (Paint / Mark / Draw) costs every reader a guess.
+3. **How-to-change-X recipes\*:** add a stage, a setting, a translated string, a test - each naming every file the
+   change must touch. Most breakage is a change that missed one place.
+4. **Decision log\*:** what was decided, why, by whom, when, and what was rejected. Stops people "fixing" a choice
+   that was deliberate.
+5. **Handoff note\*:** current state, in-progress item, exact next step, open questions - kept current at each
+   milestone, so a person or agent can pick up mid-task.
+
+**Trusting what you read**
+6. **Numbers live in code, not prose.** A doc points at where a count is defined; a copied number goes stale.
+7. **Units in names:** `gapMm`, `timeoutMs`, never bare `gap`. Every tunable setting in one documented place.
+8. **Generated files say so:** a header naming the source and the regenerate command, so nobody hand-edits output.
+9. **Dependency rationale:** why each unusual dependency is here and what would replace it.
+
+**Changing safely**
+10. **Actionable messages:** every error or refusal says what happened, what was kept or lost, and what to do
+    next - naming only controls that are on that screen.
+11. **State ownership map\*:** for each piece of mutable state, who owns it, where it persists, when it resets. Most
+    lost work is state nobody knew was shared.
+12. **Boundary contracts:** for each API, worker and storage format: inputs, outputs, errors, version rules.
+13. **Saved-data fixtures:** keep files saved by older versions and test they still open; a format change must never
+    strand a user's work.
+14. **Workflow fixtures:** small realistic inputs with expected results, so behaviour is checked, not just screens.
+15. **Recovery contracts:** what retry, cancel and resume do for long work, and what each does to the user's data.
+16. **Feature flags with an owner and an end:** each flag names who removes it and when; a flag past its end is debt.
+
 ## 3. Procedure
 
 1. **Before changing code:** find the stage or module by its id or map; read the folder README first.
@@ -101,12 +136,18 @@ literal style.
    - [ ] no dead code, unused imports or debug logs left
    - [ ] each commit builds and tests on its own (`scripts/commits-check.mjs`)
    - [ ] large files touched are in the size-debt file with their next cut
+   - [ ] no new repeated markup that should be a shared component, no literal style in a shared component
+   - [ ] new words are in the glossary; new settings carry their unit and live with the others
+   - [ ] a decision that looks wrong but is deliberate is in the decision log
+   - [ ] no number copied into prose that the code defines (point at the code instead)
+   - [ ] the handoff note says the current state and the exact next step
 
 ## 4. Tools in this skill
 
 - `scripts/commits-check.mjs` - runs a command (default `npm run build`) on every unpushed commit in a scratch
   worktree, so no commit in a push is broken on its own.
 - `scripts/folder-maps.mjs` - lists source folders past N files (default 20) that have no README.
+- `references/ownership.md` - glossary, settings, state map, contracts, fixtures, flags in detail.
 - `references/stylebook.md` - a stylebook generated from the stage registry and `data-ui` parts.
 - `references/templates.md` - size-debt entry, folder README, stage README, commit message.
 - `references/traceable-stages.md` - the stage method in full.
