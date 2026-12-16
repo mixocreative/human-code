@@ -3,7 +3,7 @@
 // passes a tip-only check. Usage: node commits-check.mjs [--base origin/main] [--cmd "npm run build"]
 // Uses a scratch git worktree, so your working tree is never touched. Exit 1 if any commit fails.
 import { execSync } from 'node:child_process';
-import { mkdtempSync, rmSync, existsSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, rmSync, existsSync, symlinkSync, lstatSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -27,6 +27,10 @@ try {
     catch (e) { failed += 1; console.log(`FAIL  ${sha.slice(0, 8)} ${subject}\n${String(e.stdout ?? '').slice(-2000)}`); }
   }
 } finally {
+  // Trap: unlink the node_modules junction FIRST. `git worktree remove --force` on Windows follows it and empties
+  // the main checkout's node_modules (found 2026-12-16 on mixoTerra: every package deleted).
+  const link = path.join(dir, 'node_modules');
+  try { if (lstatSync(link).isSymbolicLink()) unlinkSync(link); } catch { /* no link made */ }
   try { sh(`git worktree remove --force "${dir}"`); } catch { rmSync(dir, { recursive: true, force: true }); }
 }
 console.log(`commits-check: ${commits.length - failed} of ${commits.length} pass "${cmd}"`);
