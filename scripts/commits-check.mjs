@@ -30,8 +30,12 @@ try {
   // Trap: unlink the node_modules junction FIRST. `git worktree remove --force` on Windows follows it and empties
   // the main checkout's node_modules (found 2026-12-16 on mixoTerra: every package deleted).
   const link = path.join(dir, 'node_modules');
-  try { if (lstatSync(link).isSymbolicLink()) unlinkSync(link); } catch { /* no link made */ }
-  try { sh(`git worktree remove --force "${dir}"`); } catch { rmSync(dir, { recursive: true, force: true }); }
+  let linkGone = true;
+  try { if (lstatSync(link).isSymbolicLink()) unlinkSync(link); }
+  catch (e) { if (e.code !== 'ENOENT') linkGone = false; } // ENOENT: no link was made
+  // A link that would not unlink must never reach the remove below: it would empty the real node_modules again.
+  if (!linkGone) console.log(`commits-check: left ${dir} in place (could not unlink its node_modules link); remove the link, then the folder`);
+  else try { sh(`git worktree remove --force "${dir}"`); } catch { rmSync(dir, { recursive: true, force: true }); }
 }
 console.log(`commits-check: ${commits.length - failed} of ${commits.length} pass "${cmd}"`);
 process.exit(failed ? 1 : 0);
